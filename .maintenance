@@ -1,0 +1,12 @@
+# Periodic upkeep; see ~/bin/maintenance for the format.
+#
+# model-refresh: Google retires and reroutes models with little notice (Argon,
+# Omni 1.1 and 2.5 Flash all went in Dec 2026) and changes prices on dated
+# schedules. Check https://aistudio.google.com/docs/pricing and
+# https://aistudio.google.com/docs/deprecations against cmd/ask-gemini/pricing.go
+# (bump pricingVerified), the default models in main.go/video.go/decide.go,
+# videoPerSecond, the --help model list, README and skill/SKILL.md. Add
+# announced price changes as dated rows rather than waiting for the day.
+# Then run bin/smoke-test.sh (~$0.04): offline tests can't catch a model
+# rejecting a request field, as Nano Banana 3 did with maxOutputTokens.
+model-refresh | 30d | 2026-12-16 | review Gemini models + prices against Google's pricing and deprecation pages, then bin/smoke-test.sh

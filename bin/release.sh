@@ -14,8 +14,8 @@
 #   bin/release.sh major         # bump X.0.0
 #
 # By default a release runs the live smoke test (bin/smoke-test.sh) after the
-# unit tests, so a bad model ID or request shape can't ship. It makes one
-# billable API call and needs GEMINI_API_KEY or ASK_GEMINI_KEY_COMMAND set.
+# unit tests, so a bad model ID or request shape can't ship. It makes two
+# billable API calls (~$0.04) and needs GEMINI_API_KEY or ASK_GEMINI_KEY_COMMAND set.
 # Pass --no-smoke to skip it (e.g. no credentials handy, or a docs-only bump).
 #
 # See ../CLAUDE.md for what counts as a patch/minor/major change.
