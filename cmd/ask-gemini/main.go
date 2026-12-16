@@ -278,11 +278,11 @@ func uploadFile(apiKey, path string) (*FileResource, error) {
 	initBody, _ := json.Marshal(map[string]any{
 		"file": map[string]string{"displayName": filepath.Base(path)},
 	})
-	initURL := fmt.Sprintf("%s?key=%s", uploadBaseURL, apiKey)
-	initReq, err := http.NewRequest("POST", initURL, bytes.NewReader(initBody))
+	initReq, err := http.NewRequest("POST", uploadBaseURL, bytes.NewReader(initBody))
 	if err != nil {
 		return nil, err
 	}
+	initReq.Header.Set("x-goog-api-key", apiKey)
 	initReq.Header.Set("X-Goog-Upload-Protocol", "resumable")
 	initReq.Header.Set("X-Goog-Upload-Command", "start")
 	initReq.Header.Set("X-Goog-Upload-Header-Content-Length", fmt.Sprintf("%d", info.Size()))
@@ -350,10 +350,14 @@ func waitForActive(apiKey string, file *FileResource) error {
 	}
 	deadline := time.Now().Add(videoPollTimeout)
 	client := &http.Client{Timeout: 30 * time.Second}
-	url := fmt.Sprintf("%s/%s?key=%s", fileBaseURL, file.Name, apiKey)
+	pollReq, err := http.NewRequest("GET", fmt.Sprintf("%s/%s", fileBaseURL, file.Name), nil)
+	if err != nil {
+		return err
+	}
+	pollReq.Header.Set("x-goog-api-key", apiKey)
 	for time.Now().Before(deadline) {
 		time.Sleep(videoPollInterval)
-		resp, err := client.Get(url)
+		resp, err := client.Do(pollReq)
 		if err != nil {
 			return fmt.Errorf("polling %s: %w", file.Name, err)
 		}
@@ -399,7 +403,7 @@ func attachFiles(apiKey string, paths []string, requireActive bool) ([]Part, err
 }
 
 func callGemini(apiKey, model string, conversation *Conversation, systemPrompt string, tools []Tool, imageOut bool) (*geminiResult, error) {
-	url := fmt.Sprintf("%s/%s:generateContent?key=%s", apiBaseURL, model, apiKey)
+	url := fmt.Sprintf("%s/%s:generateContent", apiBaseURL, model)
 
 	genConfig := GenerationConfig{
 		MaxOutputTokens: 32768,
@@ -430,6 +434,7 @@ func callGemini(apiKey, model string, conversation *Conversation, systemPrompt s
 		return nil, fmt.Errorf("creating request: %w", err)
 	}
 	httpReq.Header.Set("Content-Type", "application/json")
+	httpReq.Header.Set("x-goog-api-key", apiKey)
 
 	client := &http.Client{Timeout: 120 * time.Second}
 	resp, err := client.Do(httpReq)
