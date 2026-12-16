@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 #
 # smoke-test.sh — end-to-end check that ask-gemini can reach the real Gemini
-# API with the configured model and credentials.
+# API with the configured models and credentials.
 #
-# Unlike `go test`, this makes a live, billable API call. Run it after changing
-# the default model, the API endpoints, or the request shape.
+# Unlike `go test`, this makes two live, billable API calls (~$0.04 total): a
+# text question and one image from the default image model, since image models
+# reject request fields text models accept. Run it after changing a default
+# model, the API endpoints, or the request shape.
 #
 # Usage:
-#   bin/smoke-test.sh [model-id]
+#   bin/smoke-test.sh [text-model-id]
 #
 # Exit codes: 0 = pass, 1 = setup/precondition failure, 2 = API call failed.
 
@@ -68,4 +70,28 @@ if [[ -z "$output" ]]; then
 fi
 
 echo "Response: $output"
-echo "PASS: live API call succeeded."
+
+# --- Generate one image with the default image model ---
+
+image="$bindir/smoke.png"
+echo "Generating an image (default image model)..."
+set +e
+output="$("$bindir/ask-gemini" --reset --session "$session-img" --no-search --no-url-context \
+  --out "$image" "a plain red circle on a white background" 2>&1)"
+status=$?
+set -e
+"$bindir/ask-gemini" --reset --session "$session-img" >/dev/null 2>&1 || true
+
+if [[ $status -ne 0 ]]; then
+  echo "FAIL: image generation exited $status" >&2
+  echo "----- output -----" >&2
+  echo "$output" >&2
+  exit 2
+fi
+if ! file "$image" 2>/dev/null | grep -qE 'PNG|JPEG|WebP|GIF'; then
+  echo "FAIL: image generation succeeded but $image isn't an image: $(file "$image" 2>&1)" >&2
+  exit 2
+fi
+
+echo "$output" | grep -E '^(usage|est\. cost)' || true
+echo "PASS: live text and image calls succeeded."

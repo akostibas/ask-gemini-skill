@@ -21,8 +21,8 @@ skill (`skill/SKILL.md`) that wraps it.
 ## Testing
 
 - `go test ./...` — unit + HTTP-mocked tests. No network, no key needed.
-- `bin/smoke-test.sh [model]` — live, billable API call. Run after changing the
-  default model, API endpoints, or request shape.
+- `bin/smoke-test.sh [model]` — live, billable text + image calls (~$0.04). Run
+  after changing a default model, API endpoints, or request shape.
 
 ## Versioning & releases
 
@@ -38,7 +38,7 @@ dirty tree, wrong branch, out-of-sync `main`, an existing tag, or failing tests,
 then runs the live smoke test, tags, pushes, and creates a GitHub release. Never
 tag by hand — the script is the gate that guarantees tests passed against the
 published commit. The smoke test needs `GEMINI_API_KEY` (or
-`ASK_GEMINI_KEY_COMMAND`) and makes one billable call; pass `--no-smoke` to skip
+`ASK_GEMINI_KEY_COMMAND`) and makes two billable calls (~$0.04); pass `--no-smoke` to skip
 it (no credentials handy, or a docs-only bump).
 
 `ask-gemini --version` reports the build version (injected via `-ldflags
