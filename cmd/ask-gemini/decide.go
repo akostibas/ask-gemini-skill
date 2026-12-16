@@ -11,7 +11,6 @@ import (
 	"os"
 	"regexp"
 	"strings"
-	"time"
 )
 
 const defaultDecisionModel = "gemini-decision-1"
@@ -140,9 +139,9 @@ func callDecisions(apiKey string, dr decisionRequest) (*decisionResponse, error)
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("x-goog-api-key", apiKey)
-	resp, err := (&http.Client{Timeout: 2 * time.Minute}).Do(req)
+	resp, err := (&http.Client{Timeout: requestTimeout}).Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("API call failed: %w", err)
+		return nil, callError(err)
 	}
 	defer resp.Body.Close()
 	respBody, err := io.ReadAll(resp.Body)
@@ -191,6 +190,7 @@ func runDecide(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("decide", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	model := fs.String("model", defaultDecisionModel, "Decision model ID")
+	fs.DurationVar(&requestTimeout, "timeout", defaultRequestTimeout, "How long to wait for the API's answer (e.g. 15m)")
 	resolution := fs.String("resolution", "", "Image/video detail: low, medium, high, or ultra_high (images only); default is the API's")
 	questionsPath := fs.String("questions", "", "JSON file of questions in the API's format (a map of key to question); - reads stdin")
 	var files, yesno, choice stringSlice
@@ -261,7 +261,7 @@ func runDecide(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintln(stdout, string(labelAnswers(r.Answers)))
 	if os.Getenv("ASK_GEMINI_NO_USAGE") == "" {
-		fmt.Fprintln(stderr, formatUsage(*model, usage{promptTokens: r.Usage.TotalInputTokens, totalTokens: r.Usage.TotalTokens}, 0))
+		fmt.Fprintln(stderr, formatUsage(*model, "", usage{promptTokens: r.Usage.TotalInputTokens, totalTokens: r.Usage.TotalTokens}, 0))
 	}
 	return 0
 }

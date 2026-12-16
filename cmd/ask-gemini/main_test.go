@@ -588,3 +588,18 @@ func TestCallGeminiNoToolsOmitted(t *testing.T) {
 		t.Error("tools field should be omitted from request when no tools are specified")
 	}
 }
+
+func TestCallGeminiTimeoutSuggestsFlag(t *testing.T) {
+	release := make(chan struct{})
+	withMockAPI(t, func(w http.ResponseWriter, r *http.Request) { <-release })
+	defer close(release)
+	orig := requestTimeout
+	requestTimeout = 50 * time.Millisecond
+	t.Cleanup(func() { requestTimeout = orig })
+
+	conv := &Conversation{Messages: []Content{{Role: "user", Parts: []Part{{Text: "q"}}}}}
+	_, err := callGemini("k", "m", conv, "", nil, false)
+	if err == nil || !strings.Contains(err.Error(), "--timeout") {
+		t.Errorf("want a timeout error pointing at --timeout, got %v", err)
+	}
+}

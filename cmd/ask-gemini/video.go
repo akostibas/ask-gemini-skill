@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	defaultVideoModel      = "gemini-omni-1.1-flash"
+	defaultVideoModel      = "gemini-omni-1.2-flash"
 	defaultVideoResolution = "360p"
 )
 
@@ -24,10 +24,10 @@ var interactionsURL = "https://generativelanguage.googleapis.com/v1beta/interact
 // videoPerSecond is USD per second of generated video, by resolution (see
 // pricingVerified). Omni bills video per output second, not per token.
 var videoPerSecond = map[string]float64{
-	"360p":  0.03,
-	"720p":  0.10,
-	"1080p": 0.15,
-	"4k":    0.30,
+	"360p":  0.023,
+	"720p":  0.07,
+	"1080p": 0.104,
+	"4k":    0.209,
 }
 
 func isVideoModel(model string) bool { return strings.Contains(strings.ToLower(model), "omni") }
@@ -152,7 +152,7 @@ func mp4Duration(b []byte) (float64, bool) {
 func formatVideoCost(model, resolution string, video []byte) string {
 	secs, ok := mp4Duration(video)
 	if !ok {
-		return fmt.Sprintf("est. cost: unknown (couldn't read clip length; %s at %s is $%.2f/s)", model, resolution, videoPerSecond[resolution])
+		return fmt.Sprintf("est. cost: unknown (couldn't read clip length; %s at %s is $%s/s)", model, resolution, formatUSD(videoPerSecond[resolution]))
 	}
 	return fmt.Sprintf("video: %.1fs at %s\nest. cost: ~$%s (%s, prices as of %s)",
 		secs, resolution, formatUSD(secs*videoPerSecond[resolution]), model, pricingVerified)

@@ -37,7 +37,7 @@ func TestMP4Duration(t *testing.T) {
 
 func TestFormatVideoCost(t *testing.T) {
 	got := formatVideoCost(defaultVideoModel, "720p", fakeMP4(1000, 10000))
-	if !strings.Contains(got, "10.0s at 720p") || !strings.Contains(got, "~$1.00") {
+	if !strings.Contains(got, "10.0s at 720p") || !strings.Contains(got, "~$0.7000") {
 		t.Errorf("unexpected cost line: %s", got)
 	}
 	if got := formatVideoCost(defaultVideoModel, "360p", nil); !strings.Contains(got, "unknown") {
@@ -46,7 +46,7 @@ func TestFormatVideoCost(t *testing.T) {
 }
 
 func TestVideoModeDetection(t *testing.T) {
-	if !isVideoModel("gemini-omni-1.1-flash") || isVideoModel(defaultModel) || isVideoModel(defaultImageModel) {
+	if !isVideoModel("gemini-omni-1.2-flash") || isVideoModel(defaultModel) || isVideoModel(defaultImageModel) {
 		t.Error("isVideoModel misclassified a model")
 	}
 	if !isVideoPath("clip.mp4") || !isVideoPath("a.MOV") || isVideoPath("pic.png") {
