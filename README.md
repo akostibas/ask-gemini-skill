@@ -74,6 +74,8 @@ Flags:
 - `--out <path>` — generate an image (or a video, for `.mp4`) and write it to `<path>` (see below).
 - `--resolution <360p|720p|1080p|4k>` — video resolution (default `360p`).
 - `--model <id>` — override the model (default `gemini-4-carbon`).
+- `--timeout <duration>` — how long to wait for the answer (default `10m`;
+  large reviews can take several minutes).
 - `--system <prompt>` — system prompt; only applied on the first turn.
 - `--history` — print the current conversation and exit.
 - `--version` — print the binary version and exit.

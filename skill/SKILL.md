@@ -27,6 +27,8 @@ echo 'prompt' | ask-gemini [flags]
 echo 'payload' | ask-gemini [flags] <prompt>
 ```
 
+Large consults can take several minutes while Gemini thinks: run the command with a 10-minute tool timeout (Bash `timeout: 600000`), or in the background, so you don't give up before it answers.
+
 When both a positional prompt and piped stdin are given, stdin is appended to the arg prompt (separated by a blank line) — handy for putting a framing question in the arg and a long payload on stdin.
 
 Flags:
@@ -40,6 +42,7 @@ Flags:
 - `--out <path>` — generate an image and write it there. Auto-selects `gemini-nano-banana-2.1` (Nano Banana 2.1); override with `--model gemini-3.1-flash-image` (Nano Banana 2), `--model gemini-3-pro-image` (best quality), `gemini-3.1-flash-lite-image` (cheapest), or `gemini-2.5-flash-image` (retiring 2027-03-15). Multiple images get `-1`, `-2` suffixes.
 - `--out <path>.mp4` — generate a 3–10s video clip with sound (`gemini-omni-1.2-flash`) instead. `--photo` animates a still. `--resolution` is `360p` (default), `720p`, `1080p` or `4k`; billed ~$0.023/s at 360p up to ~$0.21/s at 4k, so confirm with the user before going above 360p. No `--session` follow-up edits.
 - `--model <id>` — override model (default: `gemini-4-carbon`); `gemini-3.8-flash` for routine checks (much cheaper)
+- `--timeout <duration>` — how long to wait for the answer (default `10m`, e.g. `15m`)
 - `--system <prompt>` — custom system prompt (only used on first turn)
 - `--history` — show the current conversation and exit
 - `--version` — print the binary version and exit

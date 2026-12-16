@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"mime"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -28,7 +30,21 @@ const (
 	defaultSessionName = "default"
 	videoPollInterval  = 2 * time.Second
 	videoPollTimeout   = 5 * time.Minute
+	// Carbon can think for several minutes on a large review (#13).
+	defaultRequestTimeout = 10 * time.Minute
 )
+
+// requestTimeout bounds a generate or decide call; set by --timeout.
+var requestTimeout = defaultRequestTimeout
+
+// callError wraps a failed API call, pointing at --timeout when that's the cause.
+func callError(err error) error {
+	var ne net.Error
+	if errors.As(err, &ne) && ne.Timeout() {
+		return fmt.Errorf("API call failed: no response within %s (raise it with --timeout): %w", requestTimeout, err)
+	}
+	return fmt.Errorf("API call failed: %w", err)
+}
 
 // API endpoints are vars (not consts) so tests can point them at a local
 // httptest server.
@@ -438,10 +454,10 @@ func callGemini(apiKey, model string, conversation *Conversation, systemPrompt s
 	httpReq.Header.Set("Content-Type", "application/json")
 	httpReq.Header.Set("x-goog-api-key", apiKey)
 
-	client := &http.Client{Timeout: 120 * time.Second}
+	client := &http.Client{Timeout: requestTimeout}
 	resp, err := client.Do(httpReq)
 	if err != nil {
-		return nil, fmt.Errorf("API call failed: %w", err)
+		return nil, callError(err)
 	}
 	defer resp.Body.Close()
 
@@ -619,6 +635,7 @@ func main() {
 	system := flag.String("system", "", "System prompt (used on first message or after reset)")
 	showHistory := flag.Bool("history", false, "Show conversation history and exit")
 	showVersion := flag.Bool("version", false, "Print version and exit")
+	flag.DurationVar(&requestTimeout, "timeout", defaultRequestTimeout, "How long to wait for Gemini's answer (e.g. 15m)")
 	session := flag.String("session", "", "Session name; conversation stored at /tmp/ask-gemini-<name>.json")
 	noSearch := flag.Bool("no-search", false, "Disable Google Search grounding (enabled by default)")
 	noURLContext := flag.Bool("no-url-context", false, "Disable URL context fetching (enabled by default)")
