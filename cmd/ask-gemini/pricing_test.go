@@ -65,13 +65,14 @@ func TestPricingTableWellFormed(t *testing.T) {
 
 func TestEstimateCostImageUsesPerImage(t *testing.T) {
 	// Image models bill output per image, not per token — output tokens must
-	// not inflate the cost. gemini-2.5-flash-image: $0.30/1M in, $0.039/image.
-	u := usage{promptTokens: 1_000_000, outputTokens: 5_000, totalTokens: 1_005_000}
+	// not inflate the cost, but thinking bills at the text rate.
+	// gemini-2.5-flash-image: $0.30/1M in, $0.039/image, $2.50/1M thinking.
+	u := usage{promptTokens: 1_000_000, outputTokens: 5_000, thinkingTokens: 1_000_000, totalTokens: 2_005_000}
 	cost, ok := estimateCost("gemini-2.5-flash-image", u, 2)
 	if !ok {
 		t.Fatal("expected a known price for gemini-2.5-flash-image")
 	}
-	want := 0.30 + 2*0.039 // input $0.30 + two images
+	want := 0.30 + 2*0.039 + 2.50 // input + two images + thinking
 	if !approx(cost, want) {
 		t.Errorf("cost = %v, want %v", cost, want)
 	}

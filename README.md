@@ -111,9 +111,10 @@ Pass `--out <path>` to generate an image instead of text:
 ask-gemini --out logo.png "a minimalist fox logo, flat vector style"
 ```
 
-- `--out` auto-selects an image model (`gemini-nano-banana-2.1`,
-  Nano Banana 2.1) when you don't pass `--model`. Override with any
-  image-capable model, e.g. `--model gemini-3.1-flash-image` (Nano Banana 2),
+- `--out` auto-selects an image model (`gemini-nano-banana-3`,
+  Nano Banana 3) when you don't pass `--model`. Override with any
+  image-capable model, e.g. `--model gemini-nano-banana-2.1` (Nano Banana 2.1),
+  `--model gemini-3.1-flash-image` (Nano Banana 2),
   `--model gemini-3-pro-image` (Nano Banana Pro),
   `--model gemini-3.1-flash-lite-image` (cheapest) or
   `--model gemini-2.5-flash-image`. Pairing `--out` with a text model — or an

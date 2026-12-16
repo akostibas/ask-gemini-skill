@@ -492,6 +492,9 @@ func TestCallGeminiImageMode(t *testing.T) {
 			foundImage = true
 		}
 	}
+	if gotReq.GenerationConfig.MaxOutputTokens != 0 {
+		t.Errorf("image mode sent maxOutputTokens=%d; Nano Banana 3 rejects it", gotReq.GenerationConfig.MaxOutputTokens)
+	}
 	if !foundImage {
 		t.Errorf("responseModalities = %v, want it to include IMAGE", gotReq.GenerationConfig.ResponseModalities)
 	}
