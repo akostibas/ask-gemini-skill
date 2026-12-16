@@ -423,11 +423,12 @@ func attachFiles(apiKey string, paths []string, requireActive bool) ([]Part, err
 func callGemini(apiKey, model string, conversation *Conversation, systemPrompt string, tools []Tool, imageOut bool) (*geminiResult, error) {
 	url := fmt.Sprintf("%s/%s:generateContent", apiBaseURL, model)
 
-	genConfig := GenerationConfig{
-		MaxOutputTokens: 32768,
-	}
+	// Nano Banana 3 rejects maxOutputTokens, and an image answer has no use for it.
+	var genConfig GenerationConfig
 	if imageOut {
 		genConfig.ResponseModalities = []string{"IMAGE", "TEXT"}
+	} else {
+		genConfig.MaxOutputTokens = 32768
 	}
 
 	req := GenerateRequest{
