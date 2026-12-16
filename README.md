@@ -73,7 +73,7 @@ Flags:
 - `--audio <path>` — attach an audio file (repeatable).
 - `--out <path>` — generate an image (or a video, for `.mp4`) and write it to `<path>` (see below).
 - `--resolution <360p|720p|1080p|4k>` — video resolution (default `360p`).
-- `--model <id>` — override the model (default `gemini-4-argon`).
+- `--model <id>` — override the model (default `gemini-4-carbon`).
 - `--system <prompt>` — system prompt; only applied on the first turn.
 - `--history` — print the current conversation and exit.
 - `--version` — print the binary version and exit.
@@ -88,7 +88,7 @@ After every request, a token-usage line and an estimated cost print to
 
 ```
 usage: 54 in + 74 out (73 thinking) = 128 tokens
-est. cost: ~$0.000848 (gemini-4-argon, prices as of 2026-10)
+est. cost: ~$0.001696 (gemini-4-carbon, prices as of 2026-12)
 ```
 
 The token counts come straight from the API and are exact; "thinking" is hidden
@@ -96,7 +96,10 @@ reasoning tokens (billed at the output rate). The dollar figure is an **estimate
 from a small price table baked into the tool (`cmd/ask-gemini/pricing.go`) — it
 can drift when Google changes prices, so it's stamped with the date it was last
 verified. A model with no entry in that table still prints tokens, with
-`cost: unknown`. Silence the whole line with `ASK_GEMINI_NO_USAGE=1`.
+`cost: unknown`. Price changes Google has already announced are in the table
+with their start dates, so they take effect on the day. Google quietly
+reroutes retired models; when the model that answered differs from the one
+requested, the line names both and prices the one that answered. Silence the whole line with `ASK_GEMINI_NO_USAGE=1`.
 
 ### Generating images (Nano Banana)
 
@@ -132,10 +135,10 @@ ask-gemini --out fox.mp4 "a paper fox unfolding itself on a desk"
 ask-gemini --out wave.mp4 --photo fox.png --resolution 720p "the fox waves"
 ```
 
-- Uses `gemini-omni-1.1-flash`. `--photo` animates a still image.
+- Uses `gemini-omni-1.2-flash`. `--photo` animates a still image.
 - `--resolution` is `360p` (default, fastest), `720p`, `1080p` or `4k`. Video is
-  billed per second: ~$0.03/s at 360p up to ~$0.30/s at 4k, so a 10s 720p clip
-  is about $1. The clip length and estimated cost print to stderr.
+  billed per second: ~$0.023/s at 360p up to ~$0.21/s at 4k, so a 10s 720p clip
+  is about $0.70. The clip length and estimated cost print to stderr.
 - Each clip is a one-off: `--session` follow-up edits aren't supported yet.
 
 ### Quick decisions (`decide`)

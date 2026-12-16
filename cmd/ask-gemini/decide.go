@@ -261,7 +261,7 @@ func runDecide(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintln(stdout, string(labelAnswers(r.Answers)))
 	if os.Getenv("ASK_GEMINI_NO_USAGE") == "" {
-		fmt.Fprintln(stderr, formatUsage(*model, usage{promptTokens: r.Usage.TotalInputTokens, totalTokens: r.Usage.TotalTokens}, 0))
+		fmt.Fprintln(stderr, formatUsage(*model, "", usage{promptTokens: r.Usage.TotalInputTokens, totalTokens: r.Usage.TotalTokens}, 0))
 	}
 	return 0
 }

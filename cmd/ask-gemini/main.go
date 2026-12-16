@@ -22,7 +22,7 @@ import (
 var version = "dev"
 
 const (
-	defaultModel       = "gemini-4-argon"
+	defaultModel       = "gemini-4-carbon"
 	defaultImageModel  = "gemini-nano-banana-2.1" // Nano Banana 2.1; auto-selected for --out
 	sessionFilePrefix  = "ask-gemini-"
 	defaultSessionName = "default"
@@ -85,6 +85,7 @@ type GenerationConfig struct {
 type GenerateResponse struct {
 	Candidates    []Candidate    `json:"candidates"`
 	UsageMetadata *UsageMetadata `json:"usageMetadata,omitempty"`
+	ModelVersion  string         `json:"modelVersion,omitempty"`
 	Error         *APIError      `json:"error,omitempty"`
 }
 
@@ -138,6 +139,7 @@ type geminiResult struct {
 	text   string
 	images []InlineData
 	usage  usage
+	served string // modelVersion: the model that actually answered
 }
 
 // isImageModel reports whether a model ID produces images. Image models carry
@@ -480,7 +482,7 @@ func callGemini(apiKey, model string, conversation *Conversation, systemPrompt s
 	// Collect every part: text is concatenated, image inlineData parts are
 	// gathered for the caller to write out. Image models may return several
 	// images and/or interleave explanatory text.
-	res := &geminiResult{}
+	res := &geminiResult{served: result.ModelVersion}
 	for _, p := range cand.Content.Parts {
 		switch {
 		case p.Text != "":
@@ -653,14 +655,14 @@ func main() {
 		}
 		fmt.Fprintf(w, "\nModels:\n"+
 			"  Text (default):  %s   (override with --model <id>)\n"+
-			"                   gemini-3.8-flash   (~1/3 the cost; good for routine checks)\n"+
+			"                   gemini-3.8-flash   (much cheaper; good for routine checks)\n"+
 			"  Image (--out):   %-27s   (Nano Banana 2.1 — default when --out is set)\n"+
 			"                   %-27s   (Nano Banana 2)\n"+
 			"                   %-27s   (Nano Banana Pro — highest quality)\n"+
 			"                   %-27s   (cheapest)\n"+
-			"                   %-27s   (Nano Banana — original)\n"+
+			"                   %-27s   (Nano Banana — original; retiring 2027-03-15)\n"+
 			"  Video (--out x.mp4): %s   (Omni; 3–10s clip with sound; --photo animates a still;\n"+
-			"                   ~$0.03/s at 360p, $0.10/s 720p, $0.15/s 1080p, $0.30/s 4k; no --session)\n"+
+			"                   ~$0.023/s at 360p, $0.07/s 720p, $0.10/s 1080p, $0.21/s 4k; no --session)\n"+
 			"  Any other Gemini model ID also works with --model.\n\n"+
 			"Credentials (one required):\n"+
 			"  GEMINI_API_KEY          the API key, directly\n"+
@@ -946,6 +948,6 @@ func main() {
 
 	// Report token usage and estimated cost to stderr, unless suppressed.
 	if os.Getenv("ASK_GEMINI_NO_USAGE") == "" {
-		fmt.Fprintln(os.Stderr, formatUsage(resolvedModel, res.usage, len(res.images)))
+		fmt.Fprintln(os.Stderr, formatUsage(resolvedModel, res.served, res.usage, len(res.images)))
 	}
 }

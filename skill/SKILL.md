@@ -1,13 +1,13 @@
 ---
 name: ask-gemini
-description: Get a second opinion from Gemini on thorny problems (Gemini 4 Argon, with conversation history for multi-turn consults). Also generates images/video, and answers bulk yes/no, multiple-choice or rubric questions about files with calibrated probabilities (`ask-gemini decide`).
+description: Get a second opinion from Gemini on thorny problems (Gemini 4 Carbon, with conversation history for multi-turn consults). Also generates images/video, and answers bulk yes/no, multiple-choice or rubric questions about files with calibrated probabilities (`ask-gemini decide`).
 ---
 
 # Ask Gemini — Second Opinion Consult
 
 **Prereqs:** the `ask-gemini` binary is on `PATH` and either `GEMINI_API_KEY` or `ASK_GEMINI_KEY_COMMAND` is set in your environment. See the project README for installation and credential setup.
 
-Get a second opinion from Google's Gemini 4 Argon on a tricky problem. Useful for:
+Get a second opinion from Google's Gemini 4 Carbon on a tricky problem. Useful for:
 - Debugging dead ends — describe what you've tried and what's failing
 - Architectural second opinions — "here are two approaches, which is better?"
 - Code review of a specific function or pattern
@@ -37,9 +37,9 @@ Flags:
 - `--audio <path>` — attach an audio file (repeatable). Uploaded via the File API; the CLI waits for `ACTIVE` state before sending.
 - `--no-search` — disable Google Search grounding (enabled by default)
 - `--no-url-context` — disable URL context fetching (enabled by default)
-- `--out <path>` — generate an image and write it there. Auto-selects `gemini-nano-banana-2.1` (Nano Banana 2.1); override with `--model gemini-3.1-flash-image` (Nano Banana 2), `--model gemini-3-pro-image` (best quality), `gemini-3.1-flash-lite-image` (cheapest), or `gemini-2.5-flash-image`. Multiple images get `-1`, `-2` suffixes.
-- `--out <path>.mp4` — generate a 3–10s video clip with sound (`gemini-omni-1.1-flash`) instead. `--photo` animates a still. `--resolution` is `360p` (default), `720p`, `1080p` or `4k`; billed ~$0.03/s at 360p up to ~$0.30/s at 4k, so confirm with the user before going above 360p. No `--session` follow-up edits.
-- `--model <id>` — override model (default: `gemini-4-argon`); `gemini-3.8-flash` for routine checks (~1/3 the cost)
+- `--out <path>` — generate an image and write it there. Auto-selects `gemini-nano-banana-2.1` (Nano Banana 2.1); override with `--model gemini-3.1-flash-image` (Nano Banana 2), `--model gemini-3-pro-image` (best quality), `gemini-3.1-flash-lite-image` (cheapest), or `gemini-2.5-flash-image` (retiring 2027-03-15). Multiple images get `-1`, `-2` suffixes.
+- `--out <path>.mp4` — generate a 3–10s video clip with sound (`gemini-omni-1.2-flash`) instead. `--photo` animates a still. `--resolution` is `360p` (default), `720p`, `1080p` or `4k`; billed ~$0.023/s at 360p up to ~$0.21/s at 4k, so confirm with the user before going above 360p. No `--session` follow-up edits.
+- `--model <id>` — override model (default: `gemini-4-carbon`); `gemini-3.8-flash` for routine checks (much cheaper)
 - `--system <prompt>` — custom system prompt (only used on first turn)
 - `--history` — show the current conversation and exit
 - `--version` — print the binary version and exit
