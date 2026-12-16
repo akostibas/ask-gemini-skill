@@ -25,7 +25,7 @@ var version = "dev"
 
 const (
 	defaultModel       = "gemini-4-carbon"
-	defaultImageModel  = "gemini-nano-banana-2.1" // Nano Banana 2.1; auto-selected for --out
+	defaultImageModel  = "gemini-nano-banana-3" // Nano Banana 3; auto-selected for --out
 	sessionFilePrefix  = "ask-gemini-"
 	defaultSessionName = "default"
 	videoPollInterval  = 2 * time.Second
@@ -673,7 +673,8 @@ func main() {
 		fmt.Fprintf(w, "\nModels:\n"+
 			"  Text (default):  %s   (override with --model <id>)\n"+
 			"                   gemini-3.8-flash   (much cheaper; good for routine checks)\n"+
-			"  Image (--out):   %-27s   (Nano Banana 2.1 — default when --out is set)\n"+
+			"  Image (--out):   %-27s   (Nano Banana 3 — default when --out is set; up to 8K)\n"+
+			"                   %-27s   (Nano Banana 2.1)\n"+
 			"                   %-27s   (Nano Banana 2)\n"+
 			"                   %-27s   (Nano Banana Pro — highest quality)\n"+
 			"                   %-27s   (cheapest)\n"+
@@ -684,7 +685,7 @@ func main() {
 			"Credentials (one required):\n"+
 			"  GEMINI_API_KEY          the API key, directly\n"+
 			"  ASK_GEMINI_KEY_COMMAND  a shell command whose stdout is the key\n",
-			defaultModel, defaultImageModel,
+			defaultModel, defaultImageModel, "gemini-nano-banana-2.1",
 			"gemini-3.1-flash-image", "gemini-3-pro-image", "gemini-3.1-flash-lite-image", "gemini-2.5-flash-image",
 			defaultVideoModel)
 	}
@@ -731,7 +732,7 @@ func main() {
 		resolvedModel = defaultImageModel
 	case imageMode && !isImageModel(resolvedModel):
 		fmt.Fprintf(os.Stderr, "Error: --out needs an image-capable model, but %q is a text model.\n"+
-			"Use one of: gemini-nano-banana-2.1, gemini-3-pro-image, gemini-3.1-flash-image, gemini-3.1-flash-lite-image, gemini-2.5-flash-image — or omit --model to use the default (%s).\n",
+			"Use one of: gemini-nano-banana-3, gemini-nano-banana-2.1, gemini-3-pro-image, gemini-3.1-flash-image, gemini-3.1-flash-lite-image, gemini-2.5-flash-image — or omit --model to use the default (%s).\n",
 			resolvedModel, defaultImageModel)
 		os.Exit(1)
 	case !imageMode && isImageModel(resolvedModel):
